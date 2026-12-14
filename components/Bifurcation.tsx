@@ -107,9 +107,14 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
         xs[c] = x;
       }
       marks = nodes.map((nd) => {
-        const o = orbit(nd.r - 0.0015);
+        // Sample just before the landmark, where its branches meet. The period-3 window ('mid') is the exception:
+        // just before it the map is still chaotic, so sample inside it, on the middle point of the period-3 cycle.
+        // Right at the window's edge the orbit takes a long time to settle, so the visible tip of the branch
+        // starts a little inside; the marker sits there.
+        const rr = nd.pick === 'mid' ? nd.r + 0.006 : nd.r - 0.0015;
+        const o = orbit(rr);
         const x = nd.pick === 'fixed' ? 1 - 1 / nd.r : nd.pick === 'max' ? o[o.length - 1] : nd.pick === 'min' ? o[0] : o[Math.floor(o.length / 2)];
-        return { x: toX(nd.r), y: toY(x) };
+        return { x: toX(nd.pick === 'mid' ? rr : nd.r), y: toY(x) };
       });
       readColors();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
