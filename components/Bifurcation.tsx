@@ -48,7 +48,8 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
   const navRef = useRef({ forward: () => {}, back: () => {} });
   const [sel, setSel] = useState(0);
   const [touring, setTouring] = useState(true);
-  const [wide, setWide] = useState(false); // Noether's region: the panel steps aside and the map fills the page
+  const [wide, setWide] = useState(false);
+  const [noteIn, setNoteIn] = useState(false); // Noether's region: the note follows once the rings have formed // Noether's region: the panel steps aside and the map fills the page
   const selRef = useRef(0);
   selRef.current = sel;
   // The map landmarks come first; the 'future' stages (chaos, then Noether) are reached only through the Future button.
@@ -414,12 +415,19 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
   const coda = nd.mode === 'noether';
   const webR = nd.mode ? 4 : Math.min(4, nd.r + 0.0008);
   useEffect(() => {
+    if (!coda) { setNoteIn(false); return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // After the rings settle and their labels have appeared (the last at about 4.1 s).
+    const id = setTimeout(() => setNoteIn(true), reduce ? 0 : 5600);
+    return () => clearTimeout(id);
+  }, [coda]);
+  useEffect(() => {
     if (!coda) { setWide(false); return; }
     const id = setTimeout(() => setWide(true), 600);
     return () => clearTimeout(id);
   }, [coda]);
   return (
-    <div className={`work${coda ? ' calm' : ''}${wide ? ' wide' : ''}${nd.mode === 'chaos' ? ' chaos' : ''}`}>
+    <div className={`work${coda ? ' calm' : ''}${wide ? ' wide' : ''}${nd.mode === 'chaos' ? ' chaos' : ''}${noteIn ? ' notein' : ''}`}>
       <div className="map" ref={wrapRef}>
         <canvas ref={canvasRef} aria-label="Bifurcation diagram of the logistic map, with a marker for each project" role="img" />
         <div className="tag" ref={tagRef} aria-hidden="true">

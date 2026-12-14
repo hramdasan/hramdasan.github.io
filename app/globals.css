@@ -131,7 +131,9 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .axis { animation: none; } }
 
 /* Noether's region: the note and intro step aside; title above the rings, its line below */
-/* The note stays, like every other stage; the intro and the cobweb step aside */
+/* The note stays, like every other stage, but only fades in once the rings have formed; the intro and the cobweb step aside */
+.work.calm .card { opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
+.work.calm.notein .card { opacity: 1; pointer-events: auto; }
 .work.calm .intro { opacity: 0; pointer-events: none; }
 .coda-title, .coda-line { position: absolute; left: 51.5%; /* centre of the rings */ transform: translateX(-50%); margin: 0; text-align: center; white-space: nowrap; color: var(--ink); text-shadow: 0 0 10px var(--bg), 0 0 4px var(--bg); animation: coda 1.6s ease 1.4s both; }
 .coda-title { top: 3.5%; font: 400 clamp(24px, 3vw, 40px)/1.2 var(--serif); white-space: normal; width: max-content; max-width: 88vw; text-wrap: balance; }
