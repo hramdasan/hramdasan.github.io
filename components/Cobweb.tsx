@@ -87,13 +87,20 @@ export default function Cobweb({ r, branch, label }: Props) {
       // Reduced motion: draw the settled picture once.
       for (let i = 0; i < 400; i++) { stamp(0, 1); nextSeg(); if (i < 120) { dark.fill(0); light.fill(0); } }
     }
+    const holdUntil = last + 1800;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const t = target.current;
-      // A new landmark: the old web fades out quickly, then the new orbit starts.
-      if (t.r !== rr || t.branch !== br) {
+      // Hold until the figure has faded in (the page reveals it about 1.8 s after load), so the visitor sees
+      // the orbit from its first stroke. A direct link that picks another project meanwhile just swaps r.
+      if (!still && now < holdUntil) {
+        rr = t.r; br = t.branch; shownR = rr; clearing = 0;
+        dark.fill(0); light.fill(0);
+        startOrbit(now);
+      } else if (t.r !== rr || t.branch !== br) {
+        // A new landmark: the old web fades out quickly, then the new orbit starts.
         clearing += dt;
         const k = Math.exp(-dt / 0.08);
         for (let i = 0; i < N * N; i++) { dark[i] *= k; light[i] *= k; }
