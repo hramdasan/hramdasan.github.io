@@ -78,7 +78,7 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-rad
 .card article { animation: rise .45s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .where { margin: 0; font-size: 13px; color: var(--mute); }
-.card h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.4vw, 32px); line-height: 1.1; margin: 6px 0 10px; }
+.card h2 { text-wrap: balance; font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.4vw, 32px); line-height: 1.1; margin: 6px 0 10px; }
 .body { margin: 0 0 16px; font-size: 15px; line-height: 1.6; }
 .card dl { margin: 0 0 16px; display: grid; gap: 10px; }
 .card dt { font-size: 12.5px; color: var(--mute); }

@@ -85,12 +85,12 @@ const NODES: WorkNode[] = [
   },
   {
     // The ending: Copernicus moved the centre; Noether says what is conserved when things turn.
-    label: 'The centre moves. Something is conserved.',
-    title: 'The centre moves. Something is conserved.',
+    label: 'A cognitive Copernican revolution',
+    title: 'A cognitive Copernican revolution',
     r: 4,
     pick: 'mid',
     where: 'after Copernicus, 1543, and Emmy Noether, 1918',
-    body: 'Copernicus moved the centre of the heavens and set off the Scientific Revolution. AI is now moving the centre of science. Emmy Noether showed that every symmetry conserves something. To conserve the spirit of discovery through this change, science still needs people who measure, verify, question and judge.',
+    body: 'To conserve the spirit of discovery, science still needs people who measure, verify, question and judge, rather than trusting AI blindly.',
     links: [],
     // The centre ring, and the four rings around it from the inside out: from the machinery of science to what stays human.
     core: 'AI',
