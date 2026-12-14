@@ -22,6 +22,7 @@ export const metadata: Metadata = {
 // One project per landmark of the period-doubling route to chaos. Edit the text and links here.
 const NODES: WorkNode[] = [
   {
+    id: 'hamlet', // link to it as /work/#hamlet
     label: 'Agentic engineering',
     title: 'HAMLET',
     r: 3,
@@ -31,6 +32,7 @@ const NODES: WorkNode[] = [
     links: [],
   },
   {
+    id: 'narsil', // link to it as /work/#narsil
     label: 'Signal peptide design',
     title: 'Narsil',
     r: 1 + Math.sqrt(6),
@@ -41,6 +43,7 @@ const NODES: WorkNode[] = [
     links: [],
   },
   {
+    id: 'formulation', // link to it as /work/#formulation
     label: 'Drug formulation',
     title: 'Drug formulation',
     r: 1 + Math.sqrt(6),
@@ -51,6 +54,7 @@ const NODES: WorkNode[] = [
     links: [],
   },
   {
+    id: 'ai-safety', // link to it as /work/#ai-safety
     label: 'AI safety in science',
     title: 'AI safety in science',
     r: 3.6786,
@@ -60,6 +64,7 @@ const NODES: WorkNode[] = [
     links: [],
   },
   {
+    id: 'teaching', // link to it as /work/#teaching
     label: 'Teaching and community',
     title: 'Teaching and community',
     r: 1 + Math.sqrt(8),

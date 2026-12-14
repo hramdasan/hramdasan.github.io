@@ -49,4 +49,6 @@ npm run build      # static site in ./out
   The card image is `public/og.png` (1200 x 630); replace it to change the card.
 - The Email link copies the address and shows it under the links, rather than opening a mail app.
 - The CV opens in a new tab, as a PDF in the browser.
+- Under the bio, a line of project names (`PROJECTS` in `app/page.tsx`) links straight to each project on the Work
+  page, e.g. `/work/#narsil`. Each Work node's `id` sets its link; the address follows the selected project.
 

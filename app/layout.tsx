@@ -5,7 +5,7 @@ import './globals.css';
 // preview card (title, text and image) in Slack, email, LinkedIn and messaging apps.
 const SITE = 'https://hramdasan.github.io';
 const DESCRIPTION =
-  'Hari Ramadasan, PhD researcher at VIB and Ghent University, working on AI, agentic systems engineering, and machine learning for proteins and molecular systems.';
+  'Hari Ramadasan, PhD researcher at VIB and Ghent University, working on agentic engineering and AI for proteins and biomolecular systems.';
 const IMAGE = { url: '/og.png', width: 1200, height: 630, alt: 'Hari Ramadasan, written in Game of Life cells' };
 
 export const metadata: Metadata = {

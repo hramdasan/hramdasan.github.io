@@ -13,6 +13,7 @@ export interface WorkNode {
   title: string;
   r: number; // where on the map it sits
   pick: 'max' | 'min' | 'mid' | 'fixed'; // which point to mark: top or bottom of the orbit, its middle, or the unstable fixed point 1 - 1/r
+  id?: string; // anchor for direct links, e.g. /work/#hamlet
   branch?: 'upper' | 'lower'; // highlight only the branches above or below the unstable fixed point 1 - 1/r
   where: string; // the physics annotation, e.g. "r = 3, the first bifurcation"
   body: string;
@@ -53,7 +54,11 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
   // Any choice by the visitor ends the guided tour.
   const pick = (k: number) => {
     setTouring(false);
-    setSel(Math.max(0, Math.min(nodes.length - 1, k)));
+    const j = Math.max(0, Math.min(nodes.length - 1, k));
+    setSel(j);
+    // Keep the address in step with the chosen project, so it can be shared.
+    const id = nodes[j].id;
+    history.replaceState(null, '', id ? `#${id}` : location.pathname);
     // On phones the map sits above the panel: bring it back into view so the change can be seen.
     const map = wrapRef.current;
     if (map && window.innerWidth <= 820 && map.getBoundingClientRect().bottom < window.innerHeight * 0.35) {
@@ -344,6 +349,16 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
     return () => clearTimeout(id);
   }, [sel, nodes]);
   const tourStarted = useRef(false);
+  // A direct link (/work/#narsil) opens on that project, without the tour.
+  useEffect(() => {
+    const open = () => {
+      const k = nodes.findIndex((n) => n.id && `#${n.id}` === location.hash);
+      if (k >= 0) { setTouring(false); setSel(k); }
+    };
+    open();
+    window.addEventListener('hashchange', open);
+    return () => window.removeEventListener('hashchange', open);
+  }, [nodes]);
   const toggleTour = () => {
     if (touring) { setTouring(false); return; }
     tourStarted.current = true;
