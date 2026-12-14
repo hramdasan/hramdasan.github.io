@@ -14,6 +14,8 @@ export interface WorkNode {
   r: number; // where on the map it sits
   pick: 'max' | 'min' | 'mid' | 'fixed'; // which point to mark: top or bottom of the orbit, its middle, or the unstable fixed point 1 - 1/r
   id?: string; // anchor for direct links, e.g. /work/#hamlet
+  core?: string; // Noether's region: label for the centre ring
+  rings?: string[]; // Noether's region: labels for the rings around it, inside out
   branch?: 'upper' | 'lower'; // highlight only the branches above or below the unstable fixed point 1 - 1/r
   where: string; // the physics annotation, e.g. "r = 3, the first bifurcation"
   body: string;
@@ -40,6 +42,8 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
   const tagRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLElement>(null); // the floating note for the selected project
   const lineRef = useRef<SVGLineElement>(null); // the thin line from the note to its marker
+  const ringLabelRefs = useRef<(HTMLSpanElement | null)[]>([]); // Noether's region: ring labels
+  const coreRef = useRef<HTMLSpanElement>(null);
   const pickRef = useRef<(k: number) => void>(() => {});
   const navRef = useRef({ forward: () => {}, back: () => {} });
   const [sel, setSel] = useState(0);
@@ -206,8 +210,9 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
       // opposite directions, so the total angular momentum stays zero: a symmetry with its conserved quantity.
       if (order <= 0.01) for (let j = 0; j < P; j++) pm[j] = 0;
       if (order > 0.01) {
-        const cxm = (box.l + box.r) / 2, cym = (box.t + box.b) / 2;
-        const R = Math.min(box.r - box.l, box.b - box.t) * 0.36;
+        // On phones the rings move left and shrink, to leave a column for their labels.
+        const cxm = desk ? (box.l + box.r) / 2 : box.l + (box.r - box.l) * 0.3, cym = (box.t + box.b) / 2;
+        const R = Math.min(box.r - box.l, box.b - box.t) * (desk ? 0.36 : 0.27);
         const t = now / 1000;
         ctx.fillStyle = colors.ink;
         for (let j = 0; j < P; j++) {
@@ -230,6 +235,36 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
           ctx.fillRect(Math.round(x) * cell, Math.round(y) * cell, sz, sz);
         }
         ctx.globalAlpha = 1;
+        // Labels, like a figure: the centre ring gets a word in the middle; each outer ring a thin leader out to
+        // a column on the right. Leaders meet each ring at its mean radius.
+        const lab = nodes[s].mode === 'noether' ? nodes[s].rings ?? [] : [];
+        const la = sstep(0.8, 1, order);
+        const ccx = (cxm + 0.5) * cell, ccy = (cym + 0.5) * cell;
+        if (coreRef.current) coreRef.current.style.transform = `translate(${ccx.toFixed(1)}px, ${ccy.toFixed(1)}px) translate(-50%, -50%)`;
+        const colX = ccx + R * 1.16 * cell + (desk ? 26 : 14);
+        lab.forEach((_, i) => {
+          const ring = i + 1;
+          const base = R * (0.28 + 0.18 * ring) * cell;
+          const dy = (i - (lab.length - 1) / 2) * (desk ? 46 : 30);
+          // The ring's wavy shape is fixed in space (cells flow along it), so solve for the point on its edge
+          // at this height: radius r(phi) as in the particle loop above, then phi from y = r sin(phi).
+          let phi = Math.asin(Math.max(-1, Math.min(1, dy / base))), rad = base;
+          for (let it = 0; it < 6; it++) {
+            rad = base * (1 + 0.07 * Math.cos(FOLD * phi + ring)) * (1 + 0.015 * Math.sin(t * 0.7 + ring));
+            phi = Math.asin(Math.max(-1, Math.min(1, dy / rad)));
+          }
+          const yy = ccy + dy, xx = ccx + rad * Math.cos(phi);
+          if (la > 0.01) {
+            ctx.globalAlpha = la * 0.45;
+            ctx.fillStyle = colors.ink;
+            ctx.fillRect(xx, yy - 0.5, colX - 8 - xx, 1);
+            ctx.globalAlpha = la * 0.9;
+            ctx.fillRect(xx - 2, yy - 2, 4, 4);
+            ctx.globalAlpha = 1;
+          }
+          const el = ringLabelRefs.current[i];
+          if (el) el.style.transform = `translate(${colX.toFixed(1)}px, ${yy.toFixed(1)}px)`;
+        });
       }
 
       // Branch points: each ring clears its inside, so branches stop at its edge.
@@ -391,15 +426,19 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
           <span>{nd.label}</span>
         </div>
         {coda && (
-          // Noether's region: no panel, only the title above the rings and its line below.
-          <>
-            <h2 className="coda-title">{nd.title}</h2>
-            <p className="coda-line">{nd.where}</p>
-          </>
+          // Noether's region: the centre ring and the rings around it are labelled like a figure.
+          <div className="ringlabels" aria-hidden="true">
+            {nd.core && <span className="core" ref={coreRef}>{nd.core}</span>}
+            {(nd.rings ?? []).map((t, i) => (
+              <span key={t} className="ringlabel" ref={(el) => { ringLabelRefs.current[i] = el; }} style={{ animationDelay: `${2.6 + i * 0.5}s` }}>
+                {t}
+              </span>
+            ))}
+          </div>
         )}
         {coda ? (
           <div className="axis coda-axis" key="noether">
-            <button onClick={back}>Back to the map</button>
+            <span />
             <em>
               L<sub>total</sub> = 0
             </em>

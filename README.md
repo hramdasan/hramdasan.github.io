@@ -17,9 +17,9 @@ map at that r draws itself in the top-left corner (`components/Cobweb.tsx`). The
 the first bifurcation, the two branches of the second (one project on each; `branch` highlights only that
 half of the map), the band-merging point in the chaotic regime, and the period-3 window. A guided tour visits each landmark on arrival; any click ends it. After the last
 landmark a Future button plays complete chaos (every column driven to r = 4), then converges into
-the ending: a six-fold symmetric structure whose counter-rotating rings conserve angular momentum
-(L_total = 0), under the line "Every symmetry conserves something." and a credit to Emmy Noether's theorem
-(the last node's `title` and `where`). `HOLD` in `components/Bifurcation.tsx` sets how complete each ring is. Edit the projects
+the ending: counter-rotating rings around a centre labelled AI, with a note linking Copernicus and Emmy
+Noether's theorem ("The centre moves. Something is conserved."). The last node's `core` and `rings` set the
+labels on the figure; its `where`, `title` and `body` set the note. `HOLD` in `components/Bifurcation.tsx` sets how complete each ring is. Edit the projects
 in `app/work/page.tsx`. The front page links to it from the links under the name.
 
 ## Run locally
