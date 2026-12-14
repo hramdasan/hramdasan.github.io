@@ -1,0 +1,91 @@
+import type { Metadata } from 'next';
+import Bifurcation, { type WorkNode } from '@/components/Bifurcation';
+
+export const metadata: Metadata = {
+  title: 'Work | Hari Ramadasan',
+  description: 'Projects of Hari Ramadasan, laid out along the bifurcation diagram of the logistic map.',
+};
+
+// One project per landmark of the period-doubling route to chaos. Edit the text and links here.
+const NODES: WorkNode[] = [
+  {
+    label: 'Agentic engineering',
+    title: 'HAMLET',
+    r: 3,
+    pick: 'max',
+    where: 'r = 3, the first bifurcation',
+    body: 'A grounded agentic framework for proteomics metadata extraction. HAMLET reads publications and project descriptions and turns them into structured sample metadata. It normalises terms to ontologies and checks for hallucinations, so every annotation can be traced back to its evidence.',
+    links: [],
+  },
+  {
+    label: 'Signal peptide design',
+    title: 'Narsil',
+    r: 1 + Math.sqrt(6),
+    pick: 'max',
+    branch: 'upper',
+    where: 'r ≈ 3.449, the second bifurcation, upper branch',
+    body: 'A generative model for de novo design of signal peptides, the short sequences that guide a protein out of the cell. Better signal peptides can improve how vaccine antigens are delivered and presented, and so how well vaccines work.',
+    links: [],
+  },
+  {
+    label: 'Drug formulation',
+    title: 'Drug formulation',
+    r: 1 + Math.sqrt(6),
+    pick: 'min',
+    branch: 'lower',
+    where: 'r ≈ 3.449, the second bifurcation, lower branch',
+    body: 'Graph neural networks that predict the properties of pharmaceutical powders. Better predictions mean fewer lab experiments when choosing the ingredients that go into a pill.',
+    links: [],
+  },
+  {
+    label: 'AI safety in science',
+    title: 'AI safety in science',
+    r: 3.6786,
+    pick: 'fixed',
+    where: 'r ≈ 3.679, where the chaotic bands merge into one',
+    body: 'AI systems are starting to run analyses and write papers. When an AI does science, how do we know it got it right? Building on HAMLET, I am interested in grounding, evaluation and checks that tell us when AI-generated science can be trusted.',
+    links: [],
+  },
+  {
+    label: 'Teaching and community',
+    title: 'Teaching and community',
+    r: 1 + Math.sqrt(8),
+    pick: 'mid',
+    where: 'r ≈ 3.828, the period-3 window, order inside chaos',
+    body: 'I teach at the ELIXIR AI Summer School (Aussois 2025, Barcelona 2026). Sharing tools and methods with the community is part of the work.',
+    links: [],
+  },
+  {
+    label: 'Complete chaos',
+    title: 'Complete chaos',
+    r: 4,
+    pick: 'mid',
+    where: 'r = 4, fully developed chaos',
+    body: 'At r = 4 the map is chaotic everywhere: two orbits that start almost together soon have nothing in common. Not every question has a clear path yet, and that is part of research too.',
+    links: [],
+    mode: 'chaos',
+  },
+  {
+    // The ending: the theorem leads, with a credit to Emmy Noether below the rings.
+    label: 'Every symmetry conserves something.',
+    title: 'Every symmetry conserves something.',
+    r: 4,
+    pick: 'mid',
+    where: 'after Emmy Noether’s theorem, 1918',
+    body: '',
+    links: [],
+    mode: 'noether',
+  },
+];
+
+export default function Work() {
+  return (
+    <main className="workpage">
+      <header className="workhead">
+        <a href="/">Hari Ramadasan</a>
+        <span>Work</span>
+      </header>
+      <Bifurcation nodes={NODES} />
+    </main>
+  );
+}
