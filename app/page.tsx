@@ -1,8 +1,8 @@
 import LifeField, { type Link } from '@/components/LifeField';
 
-// Edit these before publishing. The line and links appear under the name.
+// The line and links appear under the name. An Email link copies the address instead of opening a mail app.
 const NAME = 'Hari Ramadasan';
-const LINE = 'Computational proteomics at VIB and Ghent University.';
+const LINE = 'AI, agentic systems engineering, and machine learning for proteins and molecular systems.';
 const LINKS: Link[] = [
   { label: 'Work', href: '/work/' },
   { label: 'GitHub', href: 'https://github.com/hramdasan' },

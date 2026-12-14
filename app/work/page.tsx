@@ -1,9 +1,22 @@
 import type { Metadata } from 'next';
 import Bifurcation, { type WorkNode } from '@/components/Bifurcation';
 
+const WORK_DESCRIPTION =
+  'Projects of Hari Ramadasan, laid out along the bifurcation diagram of the logistic map: agentic metadata extraction, signal peptide design, drug formulation, AI safety in science and teaching.';
+// Open Graph tags are not merged with the layout's, so the preview card is set in full here.
 export const metadata: Metadata = {
   title: 'Work | Hari Ramadasan',
-  description: 'Projects of Hari Ramadasan, laid out along the bifurcation diagram of the logistic map.',
+  description: WORK_DESCRIPTION,
+  alternates: { canonical: '/work/' },
+  openGraph: {
+    type: 'website',
+    url: '/work/',
+    siteName: 'Hari Ramadasan',
+    title: 'Work | Hari Ramadasan',
+    description: WORK_DESCRIPTION,
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Hari Ramadasan, written in Game of Life cells' }],
+  },
+  twitter: { card: 'summary_large_image', title: 'Work | Hari Ramadasan', description: WORK_DESCRIPTION, images: ['/og.png'] },
 };
 
 // One project per landmark of the period-doubling route to chaos. Edit the text and links here.

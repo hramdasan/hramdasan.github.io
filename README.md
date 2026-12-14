@@ -43,3 +43,10 @@ npm run build      # static site in ./out
 - `components/LifeField.tsx`: Life speed and density, and the timeline (`LIFE_S` seconds of Life, `GATHER_S` seconds to gather).
 - `app/globals.css`: palette (light and dark) and type.
 - Put `cv.pdf` in `public/`.
+
+## Link previews and contact
+- `app/layout.tsx` sets the description and the Open Graph / Twitter tags, so pasted links show a preview card.
+  The card image is `public/og.png` (1200 x 630); replace it to change the card.
+- The Email link copies the address and shows it under the links, rather than opening a mail app.
+- The CV opens in a new tab, as a PDF in the browser.
+

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { area, nameGen, fromCells, type Dyn } from './forms';
 
 // One screen, no scrolling. Conway's Game of Life runs from a random soup and its largest clusters darken
@@ -29,6 +29,18 @@ const smooth = (a: number, b: number, x: number) => {
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export default function LifeField({ name, line, links }: { name: string; line: string; links: Link[] }) {
+  // The copied address stays visible (and selectable) for a few seconds, in case the clipboard is blocked.
+  const [copied, setCopied] = useState('');
+  const copyTimer = useRef(0);
+  const copyEmail = (addr: string) => {
+    const done = () => {
+      setCopied(addr);
+      window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(''), 6000);
+    };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(addr).then(done, done);
+    else done();
+  };
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const contactRef = useRef<HTMLElement>(null);
 
@@ -406,12 +418,30 @@ export default function LifeField({ name, line, links }: { name: string; line: s
         <h1 className="sr-only">{name}</h1>
         <p>{line}</p>
         <nav aria-label="Links">
-          {links.map((l) => (
-            <a key={l.label} href={l.href}>
-              {l.label}
-            </a>
-          ))}
+          {links.map((l) =>
+            l.href.startsWith('mailto:') ? (
+              // Copies the address: many people use webmail, where mailto links open the wrong app.
+              <button key={l.label} type="button" onClick={() => copyEmail(l.href.slice(7))}>
+                {l.label}
+              </button>
+            ) : (
+              <a
+                key={l.label}
+                href={l.href}
+                {...(l.href.endsWith('.pdf') ? { target: '_blank', rel: 'noopener' } : {})}
+              >
+                {l.label}
+              </a>
+            ),
+          )}
         </nav>
+        <p className={`copied${copied ? ' on' : ''}`} aria-live="polite">
+          {copied && (
+            <>
+              <span className="addr">{copied}</span> copied
+            </>
+          )}
+        </p>
       </footer>
     </>
   );
