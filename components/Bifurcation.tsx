@@ -186,10 +186,17 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
         let x = xs[c];
         for (let i = 0; i < steps; i++) {
           x = r * x * (1 - x);
-          const yy = Math.round(toY(x)) * cell;
+          // Split each point between the two rows it falls between, weighted by distance, so slowly rising
+          // branches climb smoothly through the rows instead of jumping a whole cell at a time.
+          const fy = toY(x), y0 = Math.floor(fy), f = fy - y0;
           const w = w0 * (x > xm ? hiUp : hiLo);
-          if (w < 0.98) { ctx.globalAlpha = (1 - w) * mapAlpha; ctx.fillStyle = colors.soup; ctx.fillRect(c * cell, yy, sz, sz); }
-          if (w > 0.02) { ctx.globalAlpha = w * mapAlpha; ctx.fillStyle = colors.ink; ctx.fillRect(c * cell, yy, sz, sz); }
+          for (let h = 0; h < 2; h++) {
+            const share = h ? f : 1 - f;
+            if (share < 0.04) continue;
+            const yy = (y0 + h) * cell;
+            if (w < 0.98) { ctx.globalAlpha = (1 - w) * mapAlpha * share; ctx.fillStyle = colors.soup; ctx.fillRect(c * cell, yy, sz, sz); }
+            if (w > 0.02) { ctx.globalAlpha = w * mapAlpha * share; ctx.fillStyle = colors.ink; ctx.fillRect(c * cell, yy, sz, sz); }
+          }
         }
         ctx.globalAlpha = 1;
         xs[c] = x;
