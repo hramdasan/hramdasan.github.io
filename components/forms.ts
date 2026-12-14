@@ -420,6 +420,12 @@ export function nameGen(ar: Area, text: string, serif: string, instant = false):
   });
   const T = toks.length;
   const nameBottom = Math.max(...toks.map((t) => t.bot));
+  // Each line's extent, so the line being written can stay centred as it grows.
+  const lineL = new Map<number, number>(), lineR = new Map<number, number>();
+  toks.forEach((t) => {
+    lineL.set(t.base, Math.min(lineL.get(t.base) ?? Infinity, t.x0));
+    lineR.set(t.base, Math.max(lineR.get(t.base) ?? -Infinity, t.x1));
+  });
 
   // Candidates for each letter after the first: the right letter plus three plausible others.
   const fc = f * 0.78, sc = fc / f;
@@ -485,18 +491,26 @@ export function nameGen(ar: Area, text: string, serif: string, instant = false):
     const appear = clamp(phi / 0.15);
     const edgeVis = clamp((phi - 0.08) / 0.12) * (1 - clamp((phi - 0.66) / 0.08));
     const landing = ease(clamp((phi - 0.65) / 0.33));
+    // Centred writing: the line being written is shifted so its letters so far sit in the middle, and the
+    // shift shrinks as each letter lands, reaching zero when the line is complete. Earlier lines stay put.
+    const lb = cur < T ? toks[cur].base : toks[T - 1].base;
+    let typedR = lineL.get(lb)!;
+    for (let k = 0; k < cur; k++) if (toks[k].base === lb) typedR = toks[k].x1;
+    if (cur < T) typedR += (toks[cur].x1 - typedR) * landing;
+    const off = cur < T ? (lineR.get(lb)! - typedR) / 2 : 0;
+    const offOf = (tk: Tok) => (tk.base === lb ? off : 0);
     let i = 0;
     toks.forEach((tk, ti) => {
       const st = steps[ti];
       for (const c of tk.cells) {
-        if (ti < cur) { X[i] = c[0]; Y[i] = c[1]; A[i] = 1; K[i] = 1; }
+        if (ti < cur) { X[i] = c[0] + offOf(tk); Y[i] = c[1]; A[i] = 1; K[i] = 1; }
         else {
           // The winner sits among the candidates (scaled down), then moves up into its place.
           const sl = st.slots[st.win];
           const sx = sl ? sl.cx + (c[0] - tk.mx) * sc : c[0];
           const sy = sl ? candBase + (c[1] - tk.base) * sc : c[1];
           const live = ti === cur;
-          X[i] = live ? sx + (c[0] - sx) * landing : sx;
+          X[i] = (live ? sx + (c[0] - sx) * landing : sx) + off;
           Y[i] = live ? sy + (c[1] - sy) * landing : sy;
           A[i] = live ? appear : 0;
           K[i] = live ? 0.55 + 0.45 * landing : 0;
@@ -509,7 +523,7 @@ export function nameGen(ar: Area, text: string, serif: string, instant = false):
         if (k === st.win) return;
         const live = ti === cur;
         const fade = live ? appear * (1 - clamp((phi - 0.62) / 0.2)) : 0;
-        for (const c of sl.cells) { X[i] = c[0]; Y[i] = c[1]; A[i] = fade; K[i] = 0.3 + 0.5 * (sl.p / st.slots[st.win].p); i++; }
+        for (const c of sl.cells) { X[i] = c[0] + off; Y[i] = c[1]; A[i] = fade; K[i] = 0.3 + 0.5 * (sl.p / st.slots[st.win].p); i++; }
       });
     });
     // Lines from the recent letters to each candidate; density follows probability and recency.
@@ -521,8 +535,8 @@ export function nameGen(ar: Area, text: string, serif: string, instant = false):
         const ok = !!(ctxTok && sl);
         const pRel = sl && st ? sl.p / st.slots[st.win].p : 0;
         const dens = ok ? edgeVis * pRel * [1, 0.7, 0.5, 0.35][j] * (0.85 + 0.15 * Math.sin(t * 3 + j * 1.7 + k)) : 0;
-        const ax = ctxTok ? ctxTok.mx : 0, ay = ctxTok ? ctxTok.bot + 1.5 : 0;
-        const bx = sl ? sl.cx : 0, by = sl ? sl.top - 1.5 : 0;
+        const ax = ctxTok ? ctxTok.mx + offOf(ctxTok) : 0, ay = ctxTok ? ctxTok.bot + 1.5 : 0;
+        const bx = sl ? sl.cx + off : 0, by = sl ? sl.top - 1.5 : 0;
         for (let m = 0; m < M; m++, i++) {
           const q = (m + 0.5) / M;
           X[i] = ax + (bx - ax) * q; Y[i] = ay + (by - ay) * q;
@@ -532,10 +546,11 @@ export function nameGen(ar: Area, text: string, serif: string, instant = false):
       }
     }
     // Cursor after the newest letter.
+    // Cursor after the newest letter; it goes once the name is complete, so the finished name is centred.
     const last = toks[Math.max(0, cur - 1)];
-    const on = Math.sin(t * 6) > -0.2 ? 1 : 0;
+    const on = !finished && Math.sin(t * 6) > -0.2 ? 1 : 0;
     for (let w = 0; w < caretW; w++) for (let h = 0; h < caretH; h++, i++) {
-      X[i] = last.x1 + 2 + w; Y[i] = last.base - h; A[i] = on * 0.9; K[i] = 0.8;
+      X[i] = last.x1 + 2 + w + offOf(last); Y[i] = last.base - h; A[i] = on * 0.9; K[i] = 0.8;
     }
   });
   d.done = () => finished;

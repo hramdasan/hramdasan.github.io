@@ -47,7 +47,7 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-rad
 .contact .copied { min-height: 1.5em; margin-top: 10px; font-family: var(--sans); font-style: normal; font-size: 13.5px; color: var(--mute); opacity: 0; transition: opacity .3s; }
 .contact .copied.on { opacity: 1; }
 .contact .copied .addr { color: var(--ink); user-select: all; }
-.contact.compact { top: 61vh; }
+.contact.compact { top: 57vh; }
 .contact p, .contact a { text-shadow: 0 0 6px var(--bg), 0 0 12px var(--bg); }
 @media (max-width: 600px) { .contact { top: 75vh; } .contact.compact { top: 64vh; } }
 

@@ -56,6 +56,7 @@ export default function LifeField({ name, line, projects = [], links }: { name: 
     let lvl = new Float32Array(0), ink = new Float32Array(0), cls = new Uint8Array(0);
     let mask = new Float32Array(0); // behind the name and links the background fades almost away
     let forms: Dyn[] = []; // the name
+    let fontsIn = false;
     let colors = { soup: '#cfcfca', ink: '#161616' };
     let assigned: (Cluster | null)[] = [];
     let shown = 0;
@@ -95,10 +96,13 @@ export default function LifeField({ name, line, projects = [], links }: { name: 
       for (let i = 0; i < N; i++) grid[i] = Math.random() < SOUP_DENSITY ? 1 : 0;
       assigned = Array.from({ length: COMMUNITIES }, () => null);
       plan = null;
-      const ar = area(cols, rows, CENTRE);
-      // After a resize mid-way (or with reduced motion) the name is shown complete.
-      forms = [nameGen(ar, name, serif, gatherAt >= 0 || still)];
       readColors();
+      if (fontsIn) buildName();
+    };
+    // The name needs its font measured, so it is built once the font has loaded (Life does not wait).
+    // After a resize mid-way (or with reduced motion) the name is shown complete.
+    const buildName = () => {
+      forms = [nameGen(area(cols, rows, CENTRE), name, serif, gatherAt >= 0 || still)];
     };
 
     const life = () => {
@@ -312,18 +316,19 @@ export default function LifeField({ name, line, projects = [], links }: { name: 
       }
     };
 
-    let ready = false;
-    const start = () => {
-      setup();
-      for (let g = 0; g < WARMUP; g++) life();
-      communities();
-      ready = true;
-    };
-    // Wait briefly for the serif font, so the name is drawn in it.
-    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(start);
+    // Life starts on the first frame. The name starts once its font is in (at most 1.5 s later).
+    let ready = false, maskAmt = 0;
+    setup();
+    for (let g = 0; g < WARMUP; g++) life();
+    communities();
+    ready = true;
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+      fontsIn = true;
+      buildName();
+    });
 
     const gather = (now: number) => {
-      if (gatherAt >= 0 || !ready) return;
+      if (gatherAt >= 0 || !ready || !fontsIn) return;
       gatherAt = now;
     };
 
@@ -339,6 +344,20 @@ export default function LifeField({ name, line, projects = [], links }: { name: 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cols * cell, rows * cell);
 
+      // The faint Life field runs from the first frame. Around the name it dims, but only as the name
+      // forms, so there is never an empty patch waiting for it.
+      bgVis += (1 - bgVis) * (still ? 1 : Math.min(1, dt / 200));
+      maskAmt += ((gatherAt >= 0 ? 1 : 0) - maskAmt) * (still ? 1 : Math.min(1, dt / 1400));
+      if (!still) {
+        acc += (dt / 1000) * GENS_PER_SECOND;
+        const steps = Math.min(Math.floor(acc), MAX_GENS_PER_FRAME);
+        acc -= steps;
+        for (let s = 0; s < steps; s++) life();
+        if (now - lastSeed > SEED_EVERY * 1000) { lastSeed = now; seed(); }
+      }
+      shown = 0;
+      drawLife(BG_ALPHA * bgVis, maskAmt);
+
       if (gatherAt >= 0) {
         if (!plan) {
           plan = makePlan(now / 1000);
@@ -347,19 +366,6 @@ export default function LifeField({ name, line, projects = [], links }: { name: 
         }
         const c = still || skipTravel ? 1 : Math.min(1, (now - gatherAt) / 1000 / GATHER_S);
         const arrived = c >= 1;
-        // Life carries on behind the name, faintly, from where it left off; it fades in as the cells arrive.
-        bgVis += (1 - bgVis) * (still ? 1 : Math.min(1, dt / 1500));
-        if (bgVis > 0.01) {
-          if (!still) {
-            acc += (dt / 1000) * GENS_PER_SECOND;
-            const steps = Math.min(Math.floor(acc), MAX_GENS_PER_FRAME);
-            acc -= steps;
-            for (let s = 0; s < steps; s++) life();
-            if (now - lastSeed > SEED_EVERY * 1000) { lastSeed = now; seed(); }
-          }
-          shown = 0;
-          drawLife(BG_ALPHA * bgVis, 1);
-        }
         drawGather(1, smooth(0, 1, c), arrived ? 1 : 0, now / 1000);
         // The links appear as soon as the cells arrive, below the candidate letters, and move up
         // closer to the name once it is complete.
@@ -373,15 +379,6 @@ export default function LifeField({ name, line, projects = [], links }: { name: 
         }
         return;
       }
-
-      acc += (dt / 1000) * GENS_PER_SECOND;
-      const steps = Math.min(Math.floor(acc), MAX_GENS_PER_FRAME);
-      acc -= steps;
-      for (let s = 0; s < steps; s++) life();
-      if (steps > 0) communities();
-      // The largest clusters darken one by one while Life runs.
-      shown = LIFE_S > 0 ? Math.round(smooth(0.1, 0.85, (now - t0) / 1000 / LIFE_S) * COMMUNITIES) : 0;
-      drawLife();
     };
     raf = requestAnimationFrame(loop);
 
