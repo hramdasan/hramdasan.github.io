@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 // Shared by every page: the description and the Open Graph / Twitter tags make pasted links render as a
@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', url: '/', siteName: 'Hari Ramadasan', title: 'Hari Ramadasan', description: DESCRIPTION, images: [IMAGE] },
   twitter: { card: 'summary_large_image', title: 'Hari Ramadasan', description: DESCRIPTION, images: [IMAGE.url] },
 };
+
+// Dark only: browser toolbars and form controls match the page.
+export const viewport: Viewport = { themeColor: '#0f0f0e', colorScheme: 'dark' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
