@@ -138,6 +138,8 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
     let desk = true; // wide screens float the note over the map; phones put it under the map
     // chaosAmt pushes every column toward r = 4; order gathers the chaos into Noether's symmetric rings.
     let chaosAmt = 0, order = 0;
+    // The markers (and their label and line) fade back only once the map has re-formed after chaos or Noether.
+    let markVis = 1;
     const P = 1800;
     const pc = new Float32Array(P), px = new Float64Array(P), pd = new Float32Array(P), pring = new Uint8Array(P), pang = new Float32Array(P);
     const pw = new Float32Array(P), pph = new Float32Array(P), pm = new Float32Array(P);
@@ -268,9 +270,12 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
         });
       }
 
+      const settled = !mode && chaosAmt < 0.08 && order < 0.05;
+      markVis += ((settled ? 1 : 0) - markVis) * (still ? 1 : Math.min(1, dt / (settled ? 600 : 150)));
       // Branch points: each ring clears its inside, so branches stop at its edge.
       marks.forEach((m, j) => {
-        if (m.x > lastCol || nodes[j].mode || chaosAmt > 0.5) return;
+        if (m.x > lastCol || nodes[j].mode || markVis < 0.02) return;
+        ctx.globalAlpha = markVis;
         const on = j === s;
         const rad = on ? 10 : 7;
         const cx = (m.x + 0.5) * cell, cy = (m.y + 0.5) * cell;
@@ -290,13 +295,14 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
           ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.globalAlpha = 1;
       });
       const m = marks[s];
       if (tagRef.current && m) {
         tagRef.current.style.transform = `translate(${(m.x + 0.5) * cell}px, ${(m.y + 0.5) * cell}px)`;
         // Labels sit to the left of the marker (clear of the clustered landmarks to the right), except near the left edge.
         tagRef.current.classList.toggle('left', m.x * cell > W * 0.3);
-        tagRef.current.style.opacity = m.x <= lastCol && !nodes[s].mode && chaosAmt < 0.5 ? '1' : '0';
+        tagRef.current.style.opacity = m.x <= lastCol && !nodes[s].mode ? markVis.toFixed(3) : '0';
       }
       // The note sits in the empty corner below the early branches; a thin line ties it to the selected marker
       // and swings to each new one. The note glides as its height changes.
@@ -313,7 +319,7 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
           if (cardX < -1e5) { cardX = tx; cardY = ty; }
           cardX += (tx - cardX) * k; cardY += (ty - cardY) * k;
           card.style.transform = `translate(${cardX.toFixed(1)}px, ${cardY.toFixed(1)}px)`;
-          const show = hasM && m.x <= lastCol && chaosAmt < 0.5;
+          const show = hasM && m.x <= lastCol && markVis > 0.5;
           if (show) {
             // From the nearest point of the note to the edge of the marker's ring.
             const ax = Math.min(Math.max(mx, cardX), cardX + cw), ay = Math.min(Math.max(my, cardY), cardY + ch);
