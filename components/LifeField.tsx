@@ -13,7 +13,7 @@ const SOUP_DENSITY = 0.25;
 const COMMUNITIES = 6;
 const LIFE_S = 0; // seconds of Life alone before the cells gather (0: the name starts forming at once)
 const WARMUP = 40; // generations run before the first frame, so the field already looks like Life
-const GATHER_S = 1.5; // seconds for the nearby cells to condense into the first letter
+const GATHER_S = 1.1; // seconds for the nearby cells to condense into the first letter
 const CENTRE = 0.4; // vertical centre of the name, as a fraction of the screen (leaves room for the links)
 const BG_ALPHA = 0.5; // strength of the Life field that keeps running behind the name (dimmer still around the text)
 const SEED_EVERY = 3; // seconds between small random patches that keep the background from settling
@@ -102,7 +102,7 @@ export default function LifeField({ name, line, projects = [], links }: { name: 
     // The name needs its font measured, so it is built once the font has loaded (Life does not wait).
     // After a resize mid-way (or with reduced motion) the name is shown complete.
     const buildName = () => {
-      forms = [nameGen(area(cols, rows, CENTRE), name, serif, gatherAt >= 0 || still)];
+      forms = [nameGen(area(cols, rows, cols < rows ? CENTRE : CENTRE - 0.045), name, serif, gatherAt >= 0 || still)];
     };
 
     const life = () => {
@@ -322,7 +322,8 @@ export default function LifeField({ name, line, projects = [], links }: { name: 
     for (let g = 0; g < WARMUP; g++) life();
     communities();
     ready = true;
-    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+    // The name is drawn in Spectral 600, which nothing else on the page uses, so ask for it explicitly.
+    Promise.race([Promise.all([document.fonts.load(`600 48px ${serif}`), document.fonts.ready]), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(() => {
       fontsIn = true;
       buildName();
     });

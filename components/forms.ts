@@ -372,7 +372,8 @@ export function agents(ar: Area): Dyn {
 function glyph(ch: string, size: number, serif: string): { cells: P[]; w: number } {
   const c = document.createElement('canvas');
   const g = c.getContext('2d')!;
-  const font = `400 ${size}px ${serif}`;
+  // A heavier weight than the text on the page: thin strokes would be lost in the grid of cells.
+  const font = `600 ${size}px ${serif}`;
   g.font = font;
   const w = g.measureText(ch).width;
   c.width = Math.ceil(w + 6);
@@ -391,13 +392,13 @@ function glyph(ch: string, size: number, serif: string): { cells: P[]; w: number
 export function nameGen(ar: Area, text: string, serif: string, instant = false): Dyn {
   const { cols, rows, cx, cy } = ar;
   const r = rng(71);
-  const lines = cols < rows ? text.split(' ') : [text];
+  const lines = text.split(' ');
   const measure = (line: string, size: number) => {
     const c = document.createElement('canvas').getContext('2d')!;
-    c.font = `400 ${size}px ${serif}`;
+    c.font = `600 ${size}px ${serif}`;
     return c.measureText(line).width;
   };
-  let f = cols < rows ? rows * 0.085 : rows * 0.16;
+  let f = cols < rows ? rows * 0.085 : rows * 0.13;
   const widest = Math.max(...lines.map((l) => measure(l, f)));
   f = Math.min(f, (f * cols * (cols < rows ? 0.88 : 0.84)) / widest);
   const lh = f * 1.25;
@@ -468,7 +469,8 @@ export function nameGen(ar: Area, text: string, serif: string, instant = false):
   const altCount = steps.reduce((a, st) => a + st.slots.reduce((b, sl, k) => b + (k === st.win ? 0 : sl.cells.length), 0), 0);
   const n = toks.reduce((a, t) => a + t.cells.length, 0) + altCount + CTX * SLOTS * M + caretH * caretW;
   // Seconds per letter: slow at first so the idea lands, then quicker.
-  const durs = Array.from({ length: Math.max(T - 1, 1) }, (_, k) => Math.max(0.5, 1.7 * 0.84 ** k));
+  // Seconds per letter: the first few slow enough to follow the prediction, then quicker (at least 0.28 s).
+  const durs = Array.from({ length: Math.max(T - 1, 1) }, (_, k) => Math.max(0.28, 1.0 * 0.8 ** k));
   const cum = [0];
   durs.forEach((d) => cum.push(cum[cum.length - 1] + d));
   const byTime = (dt: number) => {
