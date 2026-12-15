@@ -5,7 +5,24 @@ import './globals.css';
 // preview card (title, text and image) in Slack, email, LinkedIn and messaging apps.
 const SITE = 'https://hramdasan.github.io';
 const DESCRIPTION =
-  'Hari Ramadasan, PhD researcher at VIB and Ghent University, working on agentic engineering and AI for proteins and biomolecular systems.';
+  'Harikrishnan (Hari) Ramadasan, PhD researcher at VIB and Ghent University, working on agentic engineering and AI for proteins and biomolecular systems.';
+// Structured data for search engines: who the site is about, and the profiles that belong to the same person.
+const PERSON = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Hari Ramadasan',
+  alternateName: 'Harikrishnan Ramadasan',
+  url: `${SITE}/`,
+  image: `${SITE}/og.png`,
+  jobTitle: 'PhD researcher',
+  description: 'Agentic engineering and AI for proteins and biomolecular systems.',
+  affiliation: [
+    { '@type': 'Organization', name: 'VIB', url: 'https://vib.be' },
+    { '@type': 'CollegeOrUniversity', name: 'Ghent University', url: 'https://www.ugent.be' },
+  ],
+  knowsAbout: ['Computational proteomics', 'Mass spectrometry', 'Agentic AI systems', 'AI evaluation', 'Machine learning for proteins'],
+  sameAs: ['https://github.com/hramdasan', 'https://scholar.google.com/citations?user=ECw_SJAAAAAJ'],
+};
 const IMAGE = { url: '/og.png', width: 1200, height: 630, alt: 'Hari Ramadasan, written in Game of Life cells' };
 
 export const metadata: Metadata = {
@@ -30,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Spectral:ital,wght@0,300;0,400;1,300;1,400&display=swap"
         />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }} />
       </head>
       <body>{children}</body>
     </html>

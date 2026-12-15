@@ -107,6 +107,16 @@ export default function Work() {
         <span>Work</span>
       </header>
       <Bifurcation nodes={NODES} />
+      {/* Every project as plain text, for search engines and screen readers; visitors see the same text in the notes. */}
+      <section className="sr-only">
+        <h1>Work of Harikrishnan (Hari) Ramadasan</h1>
+        {NODES.filter((n) => n.body && n.mode !== 'chaos').map((n) => (
+          <article key={n.title}>
+            <h2>{n.title}</h2>
+            <p>{n.body}</p>
+          </article>
+        ))}
+      </section>
     </main>
   );
 }

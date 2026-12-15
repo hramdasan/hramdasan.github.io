@@ -52,3 +52,9 @@ npm run build      # static site in ./out
 - Under the bio, a line of project names (`PROJECTS` in `app/page.tsx`) links straight to each project on the Work
   page, e.g. `/work/#narsil`. Each Work node's `id` sets its link; the address follows the selected project.
 
+## Search engines
+- `app/layout.tsx`: the description and structured data (schema.org Person: name, alternate name, affiliations,
+  and the GitHub and Scholar profiles in `sameAs`; add an ORCID link there if you have one).
+- `app/work/page.tsx`: every project's text is also in the page as hidden text, for crawlers and screen readers.
+- `public/robots.txt` and `public/sitemap.xml`: update the `lastmod` dates when the content changes a lot.
+
