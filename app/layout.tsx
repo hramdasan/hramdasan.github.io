@@ -21,7 +21,11 @@ const PERSON = {
     { '@type': 'CollegeOrUniversity', name: 'Ghent University', url: 'https://www.ugent.be' },
   ],
   knowsAbout: ['Computational proteomics', 'Mass spectrometry', 'Agentic AI systems', 'AI evaluation', 'Machine learning for proteins'],
-  sameAs: ['https://github.com/hramdasan', 'https://scholar.google.com/citations?user=ECw_SJAAAAAJ'],
+  sameAs: [
+    'https://github.com/hramdasan',
+    'https://scholar.google.com/citations?user=ECw_SJAAAAAJ',
+    'https://www.linkedin.com/in/harikrishnanr16/',
+  ],
 };
 const IMAGE = { url: '/og.png', width: 1200, height: 630, alt: 'Hari Ramadasan, written in Game of Life cells' };
 
