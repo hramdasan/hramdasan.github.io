@@ -91,7 +91,10 @@ const NODES: WorkNode[] = [
     pick: 'mid',
     where: 'after Copernicus, 1543, and Emmy Noether, 1918',
     body: 'To conserve the spirit of discovery, science still needs people who measure, verify, question and judge, rather than trusting AI blindly.',
-    links: [],
+    links: [
+      { label: 'Email me', href: 'mailto:harikrishnan.ramadasan@ugent.be' },
+      { label: 'CV', href: '/cv.pdf' },
+    ],
     // The centre ring, and the four rings around it from the inside out: from the machinery of science to what stays human.
     core: 'AI',
     rings: ['measure', 'verify', 'question', 'judge'],

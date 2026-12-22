@@ -401,22 +401,37 @@ export function nameGen(ar: Area, text: string, serif: string, instant = false):
   let f = cols < rows ? rows * 0.085 : rows * 0.13;
   const widest = Math.max(...lines.map((l) => measure(l, f)));
   f = Math.min(f, (f * cols * (cols < rows ? 0.88 : 0.84)) / widest);
+  f = Math.round(f);
   const lh = f * 1.25;
 
   // Lay out the letters (spaces only advance the pen).
   type Tok = { ch: string; cells: P[]; x0: number; x1: number; base: number; mx: number; top: number; bot: number };
   const toks: Tok[] = [];
+  // One gap for both lines: two cells if the longest line still fits, else one.
+  const inkOf = (line: string) => [...line].reduce((n, ch) => {
+    const gx = glyph(ch, f, serif).cells.map((c) => c[0]);
+    return n + Math.max(...gx) - Math.min(...gx) + 1;
+  }, 0);
+  const gap = lines.every((l) => inkOf(l) + 2 * (l.length - 1) <= cols * 0.9) ? 2 : 1;
   lines.forEach((line, li) => {
     const base = Math.round(cy + (li - (lines.length - 1) / 2) * lh + f * 0.32);
-    let x = cx - measure(line, f) / 2;
-    for (const ch of line) {
-      const gl = glyph(ch, f, serif);
-      if (ch !== ' ') {
-        const cells = gl.cells.map(([dx, dy]) => [Math.round(x + dx), base + dy] as P);
+    // Set by whole cells: the same clear gap between every pair of letters, so none run together on the grid.
+    const set = [...line].map((ch) => {
+      const { cells } = glyph(ch, f, serif);
+      const gx = cells.map((c) => c[0]);
+      const min = Math.min(...gx);
+      return { ch, cells, min, w: Math.max(...gx) - min + 1 };
+    });
+    const ink = set.reduce((n, g) => n + g.w, 0);
+    let x = Math.round(cx - (ink + gap * (set.length - 1)) / 2);
+    for (const gl of set) {
+      const ch = gl.ch;
+      {
+        const cells = gl.cells.map(([dx, dy]) => [x + dx - gl.min, base + dy] as P);
         const xs = cells.map((c) => c[0]), ys = cells.map((c) => c[1]);
         toks.push({ ch, cells, x0: Math.min(...xs), x1: Math.max(...xs), base, mx: (Math.min(...xs) + Math.max(...xs)) / 2, top: Math.min(...ys), bot: Math.max(...ys) });
       }
-      x += gl.w;
+      x += gl.w + gap;
     }
   });
   const T = toks.length;

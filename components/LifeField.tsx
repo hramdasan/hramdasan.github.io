@@ -28,7 +28,7 @@ const smooth = (a: number, b: number, x: number) => {
 };
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-export default function LifeField({ name, line, projects = [], links }: { name: string; line: string; projects?: Link[]; links: Link[] }) {
+export default function LifeField({ name, role, line, projects = [], links }: { name: string; role: string; line: string; projects?: Link[]; links: Link[] }) {
   // The copied address stays visible (and selectable) for a few seconds, in case the clipboard is blocked.
   const [copied, setCopied] = useState('');
   const copyTimer = useRef(0);
@@ -414,6 +414,7 @@ export default function LifeField({ name, line, projects = [], links }: { name: 
       <canvas ref={canvasRef} className="life" aria-hidden="true" />
       <footer ref={contactRef} className="contact" id="contact">
         <h1 className="sr-only">{name}</h1>
+        <p className="role">{role}</p>
         <p>{line}</p>
         {projects.length > 0 && (
           <p className="projects">

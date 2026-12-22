@@ -2,6 +2,7 @@ import LifeField, { type Link } from '@/components/LifeField';
 
 // The line and links appear under the name. An Email link copies the address instead of opening a mail app.
 const NAME = 'Harikrishnan Ramadasan';
+const ROLE = 'PhD researcher, VIB and Ghent University';
 const LINE = 'Agentic engineering and AI for proteins and biomolecular systems.';
 // One line of project names under the bio; each opens the Work page on that project.
 const PROJECTS: Link[] = [
@@ -21,7 +22,7 @@ const LINKS: Link[] = [
 export default function Home() {
   return (
     <main>
-      <LifeField name={NAME} line={LINE} projects={PROJECTS} links={LINKS} />
+      <LifeField name={NAME} role={ROLE} line={LINE} projects={PROJECTS} links={LINKS} />
     </main>
   );
 }

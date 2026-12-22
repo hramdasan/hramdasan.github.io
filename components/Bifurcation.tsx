@@ -40,6 +40,16 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tagRef = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
+  const copyEmail = async (href: string) => {
+    try {
+      await navigator.clipboard.writeText(href.slice(7));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.location.href = href; // no clipboard access: open the mail app instead
+    }
+  };
   const cardRef = useRef<HTMLElement>(null); // the floating note for the selected project
   const lineRef = useRef<SVGLineElement>(null); // the thin line from the note to its marker
   const ringLabelRefs = useRef<(HTMLSpanElement | null)[]>([]); // Noether's region: ring labels
@@ -215,7 +225,7 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
       if (order > 0.01) {
         // On phones the rings move left and shrink, to leave a column for their labels.
         const cxm = desk ? (box.l + box.r) / 2 : box.l + (box.r - box.l) * 0.3, cym = (box.t + box.b) / 2;
-        const R = Math.min(box.r - box.l, box.b - box.t) * (desk ? 0.36 : 0.27);
+        const R = Math.min(box.r - box.l, box.b - box.t) * (desk ? 0.415 : 0.27);
         const t = now / 1000;
         ctx.fillStyle = colors.ink;
         for (let j = 0; j < P; j++) {
@@ -433,10 +443,10 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
     return () => clearTimeout(id);
   }, [coda]);
   return (
-    <div className={`work${coda ? ' calm' : ''}${wide ? ' wide' : ''}${nd.mode === 'chaos' ? ' chaos' : ''}${noteIn ? ' notein' : ''}`}>
+    <div className={`work${coda ? ' calm' : ''}${wide ? ' wide' : ''}${nd.mode === 'chaos' ? ' chaos' : ''}${noteIn ? ' notein' : ''}${sel > 0 ? ' begun' : ''}`}>
       <div className="map" ref={wrapRef}>
         <canvas ref={canvasRef} aria-label="Bifurcation diagram of the logistic map, with a marker for each project" role="img" />
-        <div className="tag" ref={tagRef} aria-hidden="true">
+        <div className="tag" data-at={nd.id} ref={tagRef} aria-hidden="true">
           <span>{nd.label}</span>
         </div>
         {coda && (
@@ -495,11 +505,18 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
           )}
           {nd.links.length > 0 && (
             <nav className="links" aria-label={`${nd.title} links`}>
-              {nd.links.map((l) => (
-                <a key={l.label} href={l.href}>
-                  {l.label}
-                </a>
-              ))}
+              {nd.links.map((l) =>
+                l.href.startsWith('mailto:') ? (
+                  // Copies the address, as on the front page.
+                  <button key={l.label} type="button" onClick={() => copyEmail(l.href)}>
+                    {copied ? 'Address copied' : l.label}
+                  </button>
+                ) : (
+                  <a key={l.label} href={l.href} {...(l.href.endsWith('.pdf') ? { target: '_blank', rel: 'noopener' } : {})}>
+                    {l.label}
+                  </a>
+                ),
+              )}
             </nav>
           )}
         </article>
