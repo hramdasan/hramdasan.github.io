@@ -25,6 +25,9 @@ export interface WorkNode {
   mode?: 'chaos' | 'noether';
 }
 
+// The ending: once the note is in, its four verbs and their rings light up together, from the inside out.
+const LIT0 = 1500, LITSTEP = 750; // ms after the note appears; ms between verbs
+
 const R0 = 2.85, R1 = 4.0;
 
 // The attractor at r: iterate past the transient, then collect the orbit.
@@ -60,6 +63,8 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
   const [touring, setTouring] = useState(true);
   const [wide, setWide] = useState(false);
   const [noteIn, setNoteIn] = useState(false); // Noether's region: the note follows once the rings have formed // Noether's region: the panel steps aside and the map fills the page
+  const noteAt = useRef(0); // when the note came in, 0 while it is hidden
+  useEffect(() => { noteAt.current = noteIn ? performance.now() : 0; }, [noteIn]);
   const selRef = useRef(0);
   selRef.current = sel;
   // The map landmarks come first; the 'future' stages (chaos, then Noether) are reached only through the Future button.
@@ -97,6 +102,8 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
     let colors = { soup: '#cfcfca', ink: '#161616', mute: '#888' };
     const box = { l: 0, r: 0, t: 0, b: 0 };
     let marks: { x: number; y: number }[] = [];
+    const lit = [1, 0, 0, 0, 0]; // how far each ring is lit; the centre ring always is
+    let ringY = 0; // height of the rings' centre, in px
     const start = performance.now(); // the unfolding plays once, on first load
 
     const readColors = () => {
@@ -224,9 +231,13 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
       if (order <= 0.01) for (let j = 0; j < P; j++) pm[j] = 0;
       if (order > 0.01) {
         // On phones the rings move left and shrink, to leave a column for their labels.
-        const cxm = desk ? (box.l + box.r) / 2 : box.l + (box.r - box.l) * 0.3, cym = (box.t + box.b) / 2;
+        const cxm = desk ? Math.min(box.l + (box.r - box.l) * 0.585, (W - 110) / cell - Math.min(box.r - box.l, box.b - box.t) * 0.482) : box.l + (box.r - box.l) * 0.3, cym = (box.t + box.b) / 2;
         const R = Math.min(box.r - box.l, box.b - box.t) * (desk ? 0.415 : 0.27);
         const t = now / 1000;
+        for (let i = 1; i < lit.length; i++) {
+          const on = noteAt.current > 0 && (still || now - noteAt.current > LIT0 + (i - 1) * LITSTEP);
+          lit[i] += ((on ? 1 : 0) - lit[i]) * (still ? 1 : Math.min(1, dt / 260));
+        }
         ctx.fillStyle = colors.ink;
         for (let j = 0; j < P; j++) {
           px[j] = 4 * px[j] * (1 - px[j]);
@@ -244,7 +255,7 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
           const e = Math.min(1, Math.max(0, order * 1.5 - pd[j] * 0.5)) * pm[j];
           const k2 = e * e * (3 - 2 * e);
           const x = chx + (ox - chx) * k2, y = chy + (oy - chy) * k2;
-          ctx.globalAlpha = Math.min(1, order * 2) * (0.35 + 0.65 * k2);
+          ctx.globalAlpha = Math.min(1, order * 2) * (0.35 + 0.65 * k2) * (1 - 0.62 * k2 * (1 - (lit[ring] ?? 1)));
           ctx.fillRect(Math.round(x) * cell, Math.round(y) * cell, sz, sz);
         }
         ctx.globalAlpha = 1;
@@ -254,6 +265,8 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
         const la = sstep(0.8, 1, order);
         const ccx = (cxm + 0.5) * cell, ccy = (cym + 0.5) * cell;
         if (coreRef.current) coreRef.current.style.transform = `translate(${ccx.toFixed(1)}px, ${ccy.toFixed(1)}px) translate(-50%, -50%)`;
+        ringY = ccy;
+        wrap.style.setProperty('--ringx', `${(ccx - W * 0.06).toFixed(1)}px`);
         const colX = ccx + R * 1.16 * cell + (desk ? 26 : 14);
         lab.forEach((_, i) => {
           const ring = i + 1;
@@ -268,14 +281,15 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
           }
           const yy = ccy + dy, xx = ccx + rad * Math.cos(phi);
           if (la > 0.01) {
-            ctx.globalAlpha = la * 0.45;
+            ctx.globalAlpha = la * (0.2 + 0.3 * lit[ring]);
             ctx.fillStyle = colors.ink;
             ctx.fillRect(xx, yy - 0.5, colX - 8 - xx, 1);
-            ctx.globalAlpha = la * 0.9;
+            ctx.globalAlpha = la * (0.35 + 0.6 * lit[ring]);
             ctx.fillRect(xx - 2, yy - 2, 4, 4);
             ctx.globalAlpha = 1;
           }
           const el = ringLabelRefs.current[i];
+          if (el) el.style.color = `color-mix(in srgb, var(--ink) ${Math.round(45 + 55 * lit[ring])}%, var(--bg))`;
           if (el) el.style.transform = `translate(${colX.toFixed(1)}px, ${yy.toFixed(1)}px)`;
         });
       }
@@ -325,7 +339,7 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
           const cw = card.offsetWidth, ch = card.offsetHeight;
           const hasM = !!m && !nodes[s].mode;
           const mx = m ? (m.x + 0.5) * cell : 0, my = m ? (m.y + 0.5) * cell : 0;
-          const tx = Math.round(W * 0.04), ty = H * 0.89 - ch;
+          const tx = Math.round(W * 0.04), ty = nodes[s].mode === 'noether' && ringY ? Math.min(ringY - ch / 2, H * 0.89 - ch) : H * 0.89 - ch;
           if (cardX < -1e5) { cardX = tx; cardY = ty; }
           cardX += (tx - cardX) * k; cardY += (ty - cardY) * k;
           card.style.transform = `translate(${cardX.toFixed(1)}px, ${cardY.toFixed(1)}px)`;
@@ -492,7 +506,16 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
         <article key={nd.title}>
           <p className="where">{nd.where}</p>
           <h2>{nd.title}</h2>
-          {nd.body && <p className="body">{nd.body}</p>}
+          {nd.body && (
+            <p className="body">
+              {nd.rings
+                ? nd.body.split(new RegExp(`\\b(${nd.rings.join('|')})\\b`)).map((t, i) => {
+                    const k = nd.rings!.indexOf(t);
+                    return k < 0 ? t : <span key={i} className="verb" style={{ animationDelay: `${LIT0 + k * LITSTEP}ms` }}>{t}</span>;
+                  })
+                : nd.body}
+            </p>
+          )}
           {nd.facts && nd.facts.length > 0 && (
             <dl>
               {nd.facts.map((f) => (

@@ -207,3 +207,10 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .work.calm .card .body { text-wrap: balance; }
 /* Phones: this label sits level with its marker, inside the wide gap, clear of the marker above */
 @media (max-width: 820px) { .tag.left[data-at='ai-safety'] span { right: 18px; bottom: auto; top: 0; transform: translateY(-50%); line-height: 1; } }
+
+/* The ending: the sentence rests a little dimmer, and its four verbs light up with their rings */
+.work.calm .card .body { color: color-mix(in srgb, var(--ink) 66%, var(--bg)); }
+.work.calm.notein .verb { animation: lit .7s ease both; }
+@keyframes lit { to { color: var(--ink); } }
+.coda-axis em { position: absolute; bottom: 0; left: var(--ringx, 50%); transform: translateX(-50%); }
+@media (prefers-reduced-motion: reduce) { .work.calm .verb { animation: none !important; color: var(--ink); } }
