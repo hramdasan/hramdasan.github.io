@@ -43,6 +43,7 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tagRef = useRef<HTMLDivElement>(null);
+  const nameRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [copied, setCopied] = useState(false);
   const copyEmail = async (href: string) => {
     try {
@@ -328,6 +329,16 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
         tagRef.current.classList.toggle('left', m.x * cell > W * 0.3);
         tagRef.current.style.opacity = m.x <= lastCol && !nodes[s].mode ? markVis.toFixed(3) : '0';
       }
+      // The other projects keep their names beside their circles, faint until pointed at.
+      marks.forEach((mk, j) => {
+        const el = nameRefs.current[j];
+        if (!el) return;
+        const o = j === s || mk.x > lastCol || nodes[j].mode ? 0 : markVis;
+        el.style.left = `${(mk.x + 0.5) * cell}px`;
+        el.style.top = `${(mk.y + 0.5) * cell}px`;
+        el.style.opacity = o.toFixed(3);
+        el.style.visibility = o < 0.05 ? 'hidden' : 'visible';
+      });
       // The note sits in the empty corner below the early branches; a thin line ties it to the selected marker
       // and swings to each new one. The note glides as its height changes.
       const card = cardRef.current, line = lineRef.current;
@@ -367,10 +378,15 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
       });
       if (best >= 0) pickRef.current(best);
     };
+    const ev0 = (e: MouseEvent) => { const b = canvas.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
     const onMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
       const px = e.clientX - rect.left, py = e.clientY - rect.top;
       canvas.style.cursor = marks.some((m) => Math.hypot((m.x + 0.5) * cell - px, (m.y + 0.5) * cell - py) < 26) ? 'pointer' : 'default';
+      marks.forEach((mk, j) => {
+        const over = Math.hypot((mk.x + 0.5) * cell - ev0(e).x, (mk.y + 0.5) * cell - ev0(e).y) < 22;
+        nameRefs.current[j]?.classList.toggle('on', over);
+      });
     };
 
     setup();
@@ -460,6 +476,11 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
     <div className={`work${coda ? ' calm' : ''}${wide ? ' wide' : ''}${nd.mode === 'chaos' ? ' chaos' : ''}${noteIn ? ' notein' : ''}${sel > 0 ? ' begun' : ''}`}>
       <div className="map" ref={wrapRef}>
         <canvas ref={canvasRef} aria-label="Bifurcation diagram of the logistic map, with a marker for each project" role="img" />
+        {nodes.map((n, j) => !n.mode && (
+          <button key={n.title} type="button" className="name" data-at={n.id} ref={(el) => { nameRefs.current[j] = el; }} onClick={() => pick(j)}>
+            {n.title}
+          </button>
+        ))}
         <div className="tag" data-at={nd.id} ref={tagRef} aria-hidden="true">
           <span>{nd.label}</span>
         </div>
