@@ -218,9 +218,12 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 /* Names of the projects not selected: faint beside their circles, bright when pointed at. Not on phones, where there is no room. */
 .name { position: absolute; padding: 6px 4px; border: 0; background: none; cursor: pointer; white-space: nowrap; font: italic 400 15px/1 var(--serif); color: color-mix(in srgb, var(--ink) 48%, var(--bg)); text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg); transform: translate(calc(-100% - 10px), calc(-100% - 4px)); transition: color .2s; }
 .name:hover, .name.on, .name:focus-visible { color: var(--ink); }
-.name[data-at='hamlet'] { transform: translate(18px, -50%); }
+.name[data-at='ophelia'] { transform: translate(18px, -50%); }
 .name[data-at='ai-safety'] { transform: translate(calc(-100% - 16px), -50%); }
 @media (max-width: 820px) { .name { display: none; } }
 .name { color: color-mix(in srgb, var(--ink) 55%, var(--bg)); }
 .name[data-at='formulation'] { transform: translate(calc(-100% - 8px), 8px); } /* below the branch that leads to it */
 @media (min-width: 1240px) { .name[data-at='teaching'] { transform: translate(28px, -50%); } } /* right of the window, away from the bands AI safety lights up */
+
+.card .paper { color: var(--ink); font-weight: 600; white-space: nowrap; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 40%, var(--bg)); text-underline-offset: 4px; }
+.card .paper:hover { text-decoration-color: var(--ink); }

@@ -22,14 +22,15 @@ export const metadata: Metadata = {
 // One project per landmark of the period-doubling route to chaos. Edit the text and links here.
 const NODES: WorkNode[] = [
   {
-    id: 'hamlet', // link to it as /work/#hamlet
+    id: 'ophelia', // link to it as /work/#ophelia (the old #hamlet still opens it)
+    was: 'hamlet',
     label: 'Agentic engineering',
-    title: 'HAMLET',
+    title: 'OPHELIA',
     r: 3,
     pick: 'max',
     where: 'r = 3, the first bifurcation',
-    body: 'A grounded agentic framework for proteomics metadata extraction. HAMLET reads publications and project descriptions and turns them into structured sample metadata. It normalises terms to ontologies and checks for hallucinations, so every annotation can be traced back to its evidence.',
-    links: [],
+    body: 'A grounded agentic framework for proteomics metadata extraction. OPHELIA reads publications and project descriptions and turns them into structured sample metadata. It normalises terms to ontologies and checks for hallucinations, so every annotation can be traced back to its evidence.',
+    links: [{ label: 'Read the preprint', href: 'https://www.biorxiv.org/content/10.64898/2026.12.18.774841v1' }],
   },
   {
     id: 'narsil', // link to it as /work/#narsil
@@ -60,7 +61,7 @@ const NODES: WorkNode[] = [
     r: 3.6786,
     pick: 'fixed',
     where: 'r ≈ 3.679, where the chaotic bands merge into one',
-    body: 'AI systems are starting to run analyses and write papers. When an AI does science, how do we know it got it right? Building on HAMLET, I am interested in grounding, evaluation and checks that tell us when AI-generated science can be trusted.',
+    body: 'AI systems are starting to run analyses and write papers. When an AI does science, how do we know it got it right? Building on OPHELIA, I am interested in grounding, evaluation and checks that tell us when AI-generated science can be trusted.',
     links: [],
   },
   {
@@ -117,6 +118,7 @@ export default function Work() {
           <article key={n.title}>
             <h2>{n.title}</h2>
             <p>{n.body}</p>
+            {n.links.filter((l) => l.href.startsWith('https:')).map((l) => <a key={l.href} href={l.href} tabIndex={-1}>{n.title}: {l.label}</a>)}
           </article>
         ))}
       </section>

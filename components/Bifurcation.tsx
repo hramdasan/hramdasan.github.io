@@ -13,7 +13,8 @@ export interface WorkNode {
   title: string;
   r: number; // where on the map it sits
   pick: 'max' | 'min' | 'mid' | 'fixed'; // which point to mark: top or bottom of the orbit, its middle, or the unstable fixed point 1 - 1/r
-  id?: string; // anchor for direct links, e.g. /work/#hamlet
+  id?: string; // anchor for direct links, e.g. /work/#ophelia
+  was?: string; // an earlier anchor that should keep working
   core?: string; // Noether's region: label for the centre ring
   rings?: string[]; // Noether's region: labels for the rings around it, inside out
   branch?: 'upper' | 'lower'; // highlight only the branches above or below the unstable fixed point 1 - 1/r
@@ -441,7 +442,7 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
   // A direct link (/work/#narsil) opens on that project, without the tour.
   useEffect(() => {
     const open = () => {
-      const k = nodes.findIndex((n) => n.id && `#${n.id}` === location.hash);
+      const k = nodes.findIndex((n) => !!location.hash && [n.id, n.was].includes(location.hash.slice(1)));
       if (k >= 0) { setTouring(false); setSel(k); }
     };
     open();
@@ -535,6 +536,10 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
                     return k < 0 ? t : <span key={i} className="verb" style={{ animationDelay: `${LIT0 + k * LITSTEP}ms` }}>{t}</span>;
                   })
                 : nd.body}
+              {/* A paper link closes the text, so it adds no height to the note */}
+              {nd.links.filter((l) => l.href.startsWith('https:')).map((l) => (
+                <span key={l.href}> <a className="paper" href={l.href} target="_blank" rel="noopener">{l.label}</a></span>
+              ))}
             </p>
           )}
           {nd.facts && nd.facts.length > 0 && (
@@ -547,9 +552,9 @@ export default function Bifurcation({ nodes }: { nodes: WorkNode[] }) {
               ))}
             </dl>
           )}
-          {nd.links.length > 0 && (
+          {nd.links.some((l) => !l.href.startsWith('https:')) && (
             <nav className="links" aria-label={`${nd.title} links`}>
-              {nd.links.map((l) =>
+              {nd.links.filter((l) => !l.href.startsWith('https:')).map((l) =>
                 l.href.startsWith('mailto:') ? (
                   // Copies the address, as on the front page.
                   <button key={l.label} type="button" onClick={() => copyEmail(l.href)}>

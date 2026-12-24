@@ -6,7 +6,7 @@ const ROLE = 'PhD researcher, VIB and Ghent University';
 const LINE = 'Agentic engineering and AI for proteins and biomolecular systems.';
 // One line of project names under the bio; each opens the Work page on that project.
 const PROJECTS: Link[] = [
-  { label: 'HAMLET', href: '/work/#hamlet' },
+  { label: 'OPHELIA', href: '/work/#ophelia' },
   { label: 'Narsil', href: '/work/#narsil' },
   { label: 'drug formulation', href: '/work/#formulation' },
   { label: 'AI safety in science', href: '/work/#ai-safety' },
